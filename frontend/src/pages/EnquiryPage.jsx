@@ -20,6 +20,8 @@ function EnquiryPage() {
 
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -33,9 +35,11 @@ function EnquiryPage() {
       ...previous,
       [name]: "",
     }));
+
+    setSubmitError("");
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     const newErrors = {};
@@ -72,8 +76,44 @@ function EnquiryPage() {
 
     setErrors(newErrors);
 
-    if (Object.keys(newErrors).length === 0) {
+    if (Object.keys(newErrors).length > 0) {
+      return;
+    }
+
+    // Send enquiry to backend
+    setLoading(true);
+    setSubmitError("");
+
+    try {
+      const response = await fetch("http://localhost:5000/api/enquiries", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          company: formData.company.trim(),
+          email: formData.email.trim(),
+          phone: formData.phone.trim(),
+          product: product.name,
+          quantity: Number(formData.quantity),
+          message: formData.message.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to submit enquiry");
+      }
+
       setSubmitted(true);
+    } catch (error) {
+      setSubmitError(
+        error.message || "Unable to connect to the server. Please try again.",
+      );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -223,8 +263,10 @@ function EnquiryPage() {
               </div>
             </div>
 
-            <button type="submit" className="enquiry-button">
-              Submit Enquiry
+            {submitError && <p className="error-message">{submitError}</p>}
+
+            <button type="submit" className="enquiry-button" disabled={loading}>
+              {loading ? "Submitting..." : "Submit Enquiry"}
             </button>
           </form>
         )}
