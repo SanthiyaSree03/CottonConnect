@@ -7,7 +7,7 @@ import products from "../data/products";
 function EnquiryPage() {
   const { id } = useParams();
 
-  const product = products.find((item) => String(item.id) === String(id));
+  const product = products.find((item) => item.id === id);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -18,28 +18,75 @@ function EnquiryPage() {
     message: "",
   });
 
+  const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
 
   function handleChange(e) {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setErrors((previous) => ({
+      ...previous,
+      [name]: "",
+    }));
   }
 
   function handleSubmit(e) {
     e.preventDefault();
-    setSubmitted(true);
+
+    const newErrors = {};
+
+    // Name validation
+    if (!formData.name.trim()) {
+      newErrors.name = "Name is required";
+    } else if (!/^[a-zA-Z\s'-]+$/.test(formData.name.trim())) {
+      newErrors.name = "Enter a valid name";
+    }
+
+    // Email validation
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      newErrors.email = "Enter a valid email address";
+    }
+
+    // Phone validation
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^[6-9]\d{9}$/.test(formData.phone.trim())) {
+      newErrors.phone = "Enter a valid 10-digit Indian mobile number";
+    }
+
+    // Quantity validation
+    if (!formData.quantity.trim()) {
+      newErrors.quantity = "Quantity is required";
+    } else if (!/^\d+$/.test(formData.quantity.trim())) {
+      newErrors.quantity = "Quantity must contain only numbers";
+    } else if (Number(formData.quantity) <= 0) {
+      newErrors.quantity = "Quantity must be greater than zero";
+    }
+
+    setErrors(newErrors);
+
+    if (Object.keys(newErrors).length === 0) {
+      setSubmitted(true);
+    }
   }
 
   if (!product) {
     return (
       <>
         <Navbar />
+
         <div className="enquiry-container">
-          <h2>Product not found</h2>
+          <h2>Product Not Found</h2>
           <Link to="/products">Back to Products</Link>
         </div>
+
         <Footer />
       </>
     );
@@ -50,112 +97,130 @@ function EnquiryPage() {
       <Navbar />
 
       <div className="enquiry-container">
-        <div className="enquiry-heading">
-          <p className="section-label">BULK ORDER ENQUIRY</p>
-          <h1>Request a Quote</h1>
-          <p>Contact us for pricing, availability and bulk orders.</p>
-        </div>
+        <h1 className="enquiry-heading">Bulk Enquiry</h1>
 
         <div className="enquiry-product">
           <img src={product.image} alt={product.name} />
 
           <div>
-            <p>Enquiry for</p>
-            <h3>{product.name}</h3>
-            <span>{product.category}</span>
+            <p>{product.category}</p>
+            <h2>{product.name}</h2>
+            <p>{product.description}</p>
           </div>
         </div>
 
         {submitted ? (
           <div className="success-message">
             <h2>Enquiry Submitted Successfully!</h2>
+
+            <p>Thank you for contacting CottonConnect.</p>
+
             <p>
-              Thank you, {formData.name}. Your enquiry for {product.name} has
-              been recorded.
+              <strong>Product:</strong> {product.name}
             </p>
+
+            <p>
+              <strong>Requested Quantity:</strong> {formData.quantity}
+            </p>
+
             <p>Our team will contact you soon.</p>
 
-            <Link to="/products" className="enquiry-button">
-              Browse Products
+            <Link to="/products" className="details-button">
+              View Other Products
             </Link>
           </div>
         ) : (
-          <form className="enquiry-form" onSubmit={handleSubmit}>
+          <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
             <div className="form-grid">
               <div className="form-group">
-                <label>Full Name *</label>
+                <label>Customer Name *</label>
+
                 <input
                   type="text"
                   name="name"
-                  placeholder="Enter your name"
                   value={formData.name}
                   onChange={handleChange}
-                  required
+                  placeholder="Enter your name"
+                  aria-invalid={!!errors.name}
                 />
+
+                {errors.name && <p className="error-message">{errors.name}</p>}
               </div>
 
               <div className="form-group">
                 <label>Company Name</label>
+
                 <input
                   type="text"
                   name="company"
-                  placeholder="Enter company name"
                   value={formData.company}
                   onChange={handleChange}
+                  placeholder="Enter company name"
                 />
               </div>
 
               <div className="form-group">
                 <label>Email Address *</label>
+
                 <input
                   type="email"
                   name="email"
-                  placeholder="Enter your email"
                   value={formData.email}
                   onChange={handleChange}
-                  required
+                  placeholder="Enter email address"
+                  aria-invalid={!!errors.email}
                 />
+
+                {errors.email && (
+                  <p className="error-message">{errors.email}</p>
+                )}
               </div>
 
               <div className="form-group">
                 <label>Phone Number *</label>
+
                 <input
                   type="tel"
                   name="phone"
-                  placeholder="Enter phone number"
                   value={formData.phone}
                   onChange={handleChange}
-                  required
+                  placeholder="Enter 10-digit mobile number"
+                  aria-invalid={!!errors.phone}
                 />
+
+                {errors.phone && (
+                  <p className="error-message">{errors.phone}</p>
+                )}
               </div>
 
               <div className="form-group">
                 <label>Required Quantity *</label>
+
                 <input
                   type="text"
                   name="quantity"
-                  placeholder="Example: 500 kg"
                   value={formData.quantity}
                   onChange={handleChange}
-                  required
+                  placeholder="Enter required quantity"
+                  aria-invalid={!!errors.quantity}
                 />
+
+                {errors.quantity && (
+                  <p className="error-message">{errors.quantity}</p>
+                )}
               </div>
 
               <div className="form-group">
-                <label>Product</label>
-                <input type="text" value={product.name} readOnly />
-              </div>
-            </div>
+                <label>Additional Message</label>
 
-            <div className="form-group">
-              <label>Additional Requirements</label>
-              <textarea
-                name="message"
-                placeholder="Tell us about your requirements..."
-                rows="5"
-                value={formData.message}
-                onChange={handleChange}
-              />
+                <textarea
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Enter additional requirements"
+                  rows="4"
+                />
+              </div>
             </div>
 
             <button type="submit" className="enquiry-button">

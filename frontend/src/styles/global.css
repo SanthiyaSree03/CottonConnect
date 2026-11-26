@@ -1217,3 +1217,8 @@ button {
     margin: 30px auto;
   }
 }
+.error-message {
+  color: #d93025;
+  font-size: 14px;
+  margin-top: 5px;
+}
