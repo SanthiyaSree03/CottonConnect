@@ -1,0 +1,33 @@
+.admin-enquiries {
+  padding: 40px;
+  background: #f4f7f4;
+  min-height: 100vh;
+}
+
+.admin-enquiries h1 {
+  color: #245c3b;
+}
+
+.enquiry-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.enquiry-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px #dddddd;
+  overflow-wrap: anywhere;
+}
+
+.enquiry-card h3 {
+  color: #245c3b;
+  margin-top: 0;
+}
+
+.enquiry-card p {
+  margin: 10px 0;
+}

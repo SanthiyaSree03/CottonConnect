@@ -36,6 +36,12 @@ const enquirySchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+
+    status: {
+      type: String,
+      enum: ["Pending", "Contacted", "Completed"],
+      default: "Pending",
+    },
   },
   {
     timestamps: true,

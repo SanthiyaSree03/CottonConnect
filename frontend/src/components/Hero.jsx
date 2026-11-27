@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function Hero() {
   return (
     <section className="hero" id="home">
@@ -22,9 +24,9 @@ function Hero() {
             Explore Products
           </a>
 
-          <a href="#contact" className="secondary-button">
-            Bulk Enquiry
-          </a>
+          <Link to="/admin/login" className="secondary-button">
+            Admin Login
+          </Link>
         </div>
       </div>
     </section>
