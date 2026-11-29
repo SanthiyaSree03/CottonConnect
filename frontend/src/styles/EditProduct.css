@@ -1,0 +1,90 @@
+.edit-product-page {
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 25px;
+}
+
+.edit-product-page h1 {
+  color: #315b45;
+  margin-bottom: 10px;
+}
+
+.edit-product-page > p {
+  color: #666;
+  margin-bottom: 25px;
+}
+
+.edit-product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #f5f8f4;
+  padding: 25px;
+  border-radius: 10px;
+}
+
+.edit-product-form label {
+  font-weight: 600;
+  color: #333;
+}
+
+.edit-product-form input,
+.edit-product-form select,
+.edit-product-form textarea {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+  background: white;
+  color: #333;
+}
+
+.edit-product-form textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.edit-product-form h3 {
+  margin-top: 15px;
+  color: #315b45;
+}
+
+.edit-product-form button {
+  margin-top: 10px;
+  padding: 13px;
+  background: #315b45;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.edit-product-form button:hover {
+  background: #244735;
+}
+
+.edit-product-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.edit-product-form .cancel-button {
+  background: #777;
+}
+
+.edit-product-form .cancel-button:hover {
+  background: #555;
+}
+
+.edit-message {
+  padding: 10px;
+  background: #e5f3e8;
+  color: #28633b;
+  border-radius: 5px;
+}
+
+.edit-loading {
+  text-align: center;
+  margin-top: 50px;
+}

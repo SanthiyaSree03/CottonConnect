@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import products from "../data/products";
 
 function EnquiryPage() {
   const { id } = useParams();
 
-  const product = products.find((item) => item.id === id);
+  const [product, setProduct] = useState(null);
+  const [productLoading, setProductLoading] = useState(true);
+  const [productError, setProductError] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -23,6 +24,35 @@ function EnquiryPage() {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
+  // Fetch selected product from MongoDB
+  useEffect(() => {
+    const fetchProduct = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/products");
+        const data = await response.json();
+
+        if (data.success) {
+          const selectedProduct = data.products.find((item) => item._id === id);
+
+          if (selectedProduct) {
+            setProduct(selectedProduct);
+          } else {
+            setProductError("Product Not Found");
+          }
+        } else {
+          setProductError("Failed to load product");
+        }
+      } catch (error) {
+        setProductError("Unable to connect to server");
+      } finally {
+        setProductLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  // Handle form changes
   function handleChange(e) {
     const { name, value } = e.target;
 
@@ -39,8 +69,14 @@ function EnquiryPage() {
     setSubmitError("");
   }
 
+  // Submit enquiry
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (!product) {
+      setSubmitError("Product information is not available.");
+      return;
+    }
 
     const newErrors = {};
 
@@ -117,160 +153,178 @@ function EnquiryPage() {
     }
   }
 
-  if (!product) {
-    return (
-      <>
-        <Navbar />
-
-        <div className="enquiry-container">
-          <h2>Product Not Found</h2>
-          <Link to="/products">Back to Products</Link>
-        </div>
-
-        <Footer />
-      </>
-    );
-  }
-
   return (
     <>
       <Navbar />
 
-      <div className="enquiry-container">
-        <h1 className="enquiry-heading">Bulk Enquiry</h1>
-
-        <div className="enquiry-product">
-          <img src={product.image} alt={product.name} />
-
-          <div>
-            <p>{product.category}</p>
-            <h2>{product.name}</h2>
-            <p>{product.description}</p>
-          </div>
+      {/* Product Loading */}
+      {productLoading && (
+        <div className="enquiry-container">
+          <h2>Loading Product...</h2>
         </div>
+      )}
 
-        {submitted ? (
-          <div className="success-message">
-            <h2>Enquiry Submitted Successfully!</h2>
+      {/* Product Not Found */}
+      {!productLoading && !product && (
+        <div className="enquiry-container">
+          <h2>{productError || "Product Not Found"}</h2>
 
-            <p>Thank you for contacting CottonConnect.</p>
+          <p>The product you are looking for does not exist.</p>
 
-            <p>
-              <strong>Product:</strong> {product.name}
-            </p>
+          <Link to="/products">Back to Products</Link>
+        </div>
+      )}
 
-            <p>
-              <strong>Requested Quantity:</strong> {formData.quantity}
-            </p>
+      {/* Enquiry Form */}
+      {!productLoading && product && (
+        <div className="enquiry-container">
+          <h1 className="enquiry-heading">Bulk Enquiry</h1>
 
-            <p>Our team will contact you soon.</p>
+          <div className="enquiry-product">
+            <img
+              src={product.image}
+              alt={product.name}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
 
-            <Link to="/products" className="details-button">
-              View Other Products
-            </Link>
-          </div>
-        ) : (
-          <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
-            <div className="form-grid">
-              <div className="form-group">
-                <label>Customer Name *</label>
-
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  placeholder="Enter your name"
-                  aria-invalid={!!errors.name}
-                />
-
-                {errors.name && <p className="error-message">{errors.name}</p>}
-              </div>
-
-              <div className="form-group">
-                <label>Company Name</label>
-
-                <input
-                  type="text"
-                  name="company"
-                  value={formData.company}
-                  onChange={handleChange}
-                  placeholder="Enter company name"
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Email Address *</label>
-
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter email address"
-                  aria-invalid={!!errors.email}
-                />
-
-                {errors.email && (
-                  <p className="error-message">{errors.email}</p>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label>Phone Number *</label>
-
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="Enter 10-digit mobile number"
-                  aria-invalid={!!errors.phone}
-                />
-
-                {errors.phone && (
-                  <p className="error-message">{errors.phone}</p>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label>Required Quantity *</label>
-
-                <input
-                  type="text"
-                  name="quantity"
-                  value={formData.quantity}
-                  onChange={handleChange}
-                  placeholder="Enter required quantity"
-                  aria-invalid={!!errors.quantity}
-                />
-
-                {errors.quantity && (
-                  <p className="error-message">{errors.quantity}</p>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label>Additional Message</label>
-
-                <textarea
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Enter additional requirements"
-                  rows="4"
-                />
-              </div>
+            <div>
+              <p>{product.category}</p>
+              <h2>{product.name}</h2>
+              <p>{product.description}</p>
             </div>
+          </div>
 
-            {submitError && <p className="error-message">{submitError}</p>}
+          {submitted ? (
+            <div className="success-message">
+              <h2>Enquiry Submitted Successfully!</h2>
 
-            <button type="submit" className="enquiry-button" disabled={loading}>
-              {loading ? "Submitting..." : "Submit Enquiry"}
-            </button>
-          </form>
-        )}
-      </div>
+              <p>Thank you for contacting CottonConnect.</p>
+
+              <p>
+                <strong>Product:</strong> {product.name}
+              </p>
+
+              <p>
+                <strong>Requested Quantity:</strong> {formData.quantity}
+              </p>
+
+              <p>Our team will contact you soon.</p>
+
+              <Link to="/products" className="details-button">
+                View Other Products
+              </Link>
+            </div>
+          ) : (
+            <form className="enquiry-form" onSubmit={handleSubmit} noValidate>
+              <div className="form-grid">
+                <div className="form-group">
+                  <label>Customer Name *</label>
+
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Enter your name"
+                    aria-invalid={!!errors.name}
+                  />
+
+                  {errors.name && (
+                    <p className="error-message">{errors.name}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Company Name</label>
+
+                  <input
+                    type="text"
+                    name="company"
+                    value={formData.company}
+                    onChange={handleChange}
+                    placeholder="Enter company name"
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Email Address *</label>
+
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Enter email address"
+                    aria-invalid={!!errors.email}
+                  />
+
+                  {errors.email && (
+                    <p className="error-message">{errors.email}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Phone Number *</label>
+
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="Enter 10-digit mobile number"
+                    aria-invalid={!!errors.phone}
+                  />
+
+                  {errors.phone && (
+                    <p className="error-message">{errors.phone}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Required Quantity *</label>
+
+                  <input
+                    type="text"
+                    name="quantity"
+                    value={formData.quantity}
+                    onChange={handleChange}
+                    placeholder="Enter required quantity"
+                    aria-invalid={!!errors.quantity}
+                  />
+
+                  {errors.quantity && (
+                    <p className="error-message">{errors.quantity}</p>
+                  )}
+                </div>
+
+                <div className="form-group">
+                  <label>Additional Message</label>
+
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    placeholder="Enter additional requirements"
+                    rows="4"
+                  />
+                </div>
+              </div>
+
+              {submitError && <p className="error-message">{submitError}</p>}
+
+              <button
+                type="submit"
+                className="enquiry-button"
+                disabled={loading}
+              >
+                {loading ? "Submitting..." : "Submit Enquiry"}
+              </button>
+            </form>
+          )}
+        </div>
+      )}
 
       <Footer />
     </>
